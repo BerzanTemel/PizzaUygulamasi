@@ -1,0 +1,131 @@
+:root {
+    --pizza-red: #dc3545;
+    --pizza-orange: #fd7e14;
+    --bg-light: #f5f7fb;
+    --shadow: 0 10px 25px rgba(0,0,0,0.10);
+}
+
+html, body {
+    background-color: var(--bg-light);
+    color: #1f2937;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    line-height: 1.5;
+    margin: 0;
+}
+
+a { text-decoration: none; }
+
+/* -------------------------------
+   Hero (Domino's-style)
+--------------------------------*/
+.hero {
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b5ed7 0%, #dc3545 60%, #fd7e14 100%);
+    box-shadow: var(--shadow);
+    position: relative;
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.22), rgba(255,255,255,0) 55%);
+    pointer-events: none;
+}
+.hero-content {
+    position: relative;
+    padding: 34px;
+    color: #fff;
+    max-width: 800px;
+}
+.hero-eyebrow {
+    font-weight: 600;
+    opacity: .95;
+    letter-spacing: .2px;
+}
+.hero-title {
+    font-size: clamp(28px, 3vw, 44px);
+    margin: 10px 0 8px 0;
+    line-height: 1.1;
+}
+.hero-subtitle {
+    margin: 0 0 18px 0;
+    opacity: .95;
+}
+
+/* -------------------------------
+   Legacy buttons (still used in PizzaDetail)
+--------------------------------*/
+.btn-back {
+    margin-top: 12px;
+    background: #6c757d;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+}
+.btn-back:hover { filter: brightness(0.95); }
+
+.btn-detail {
+    width: 100%;
+    background: var(--pizza-red);
+    color: white;
+    padding: 14px;
+    border-radius: 999px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+}
+.btn-detail:hover { filter: brightness(0.95); }
+
+/* -------------------------------
+   Pizza detail layout
+--------------------------------*/
+.detail-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+}
+
+@media (min-width: 992px) {
+    .detail-container {
+        grid-template-columns: 420px 1fr;
+        gap: 34px;
+    }
+}
+
+.detail-left img {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+}
+
+.detail-box {
+    background: #f8fafc;
+    border: 1px solid rgba(0,0,0,0.08);
+    padding: 16px;
+    border-radius: 14px;
+}
+
+.detail-box select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.15);
+}
+
+.total-price {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--pizza-red);
+    margin-top: 14px;
+}

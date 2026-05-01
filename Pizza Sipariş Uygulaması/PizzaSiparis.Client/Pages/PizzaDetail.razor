@@ -1,0 +1,184 @@
+﻿@page "/pizzas/{id:int}"
+@using PizzaSiparis.Client.Models
+@inject PizzaSiparis.Client.Services.PizzaService PizzaService
+@inject PizzaSiparis.Client.Services.CartState CartState
+@inject NavigationManager Nav
+
+@if (pizza is null)
+{
+    <p>Pizza bulunamadı.</p>
+    <button class="btn-back" @onclick="GoBack">← Pizzalara dön</button>
+}
+else
+{
+    <div class="detail-container">
+
+        <!-- SOL: RESİM -->
+        <div class="detail-left">
+            <img src="@pizza.ImageUrl" alt="@pizza.Name" />
+        </div>
+
+        <!-- SAĞ: BİLGİ + FORM -->
+        <div class="detail-right">
+
+            <h2>@pizza.Name</h2>
+
+            <p class="detail-section"><b>Taban fiyat:</b> @pizza.BasePrice TL</p>
+            <p class="detail-section"><b>Malzemeler:</b> @string.Join(", ", pizza.Ingredients)</p>
+
+            <h3>Pizzayı Özelleştir</h3>
+
+            <div class="detail-box">
+
+                <b>@pizza.Name Özelleştir</b>
+                <br /><br />
+
+                <!-- BOYUT -->
+                <label><b>Boyut Seç:</b></label>
+                <select @onchange="HandleSizeChange">
+                    @foreach (var s in pizza.Sizes)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </select>
+
+                <hr />
+
+                <!-- VARSAYILAN MALZEMELER (İSTENİRSE ÇIKAR) -->
+                <label><b>Varsayılan Malzemeler (istenirse çıkarılabilir):</b></label>
+                @foreach (var ing in pizza.Ingredients)
+                {
+                    bool isChecked = !removedIngredients.Contains(ing);
+
+                    <div>
+                        <input type="checkbox"
+                               checked="@isChecked"
+                               @onclick="() => ToggleRemove(ing)" />
+                        @ing
+                    </div>
+                }
+
+                <hr />
+
+                <!-- EKSTRA MALZEMELER -->
+                <label><b>Ekstra Malzemeler (+10 TL):</b></label>
+                @foreach (var extra in extraOptions)
+                {
+                    bool isChecked = addedExtras.Contains(extra);
+
+                    <div>
+                        <input type="checkbox"
+                               checked="@isChecked"
+                               @onclick="() => ToggleExtra(extra)" />
+                        @extra
+                    </div>
+                }
+
+                <p class="total-price">Toplam: @totalPrice TL</p>
+
+            </div>
+
+            <button class="btn-detail" @onclick="AddToCart" disabled="@((selectedSize == null))">
+                Sepete Ekle
+            </button>
+
+            <button class="btn-back" @onclick="GoBack">
+                ← Pizzalara dön
+            </button>
+
+        </div>
+
+    </div>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    private Pizza? pizza;
+    private PizzaSize? selectedSize;
+
+    private decimal totalPrice;
+
+    // çıkarılan / eklenenler set olsun
+    private HashSet<string> removedIngredients = new();
+    private HashSet<string> addedExtras = new();
+
+    private readonly string[] extraOptions = new[] { "Sucuk", "Mantar", "Zeytin", "Mısır", "Acı Sos" };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // NOT: Bu satır şu an PizzaService içinde int alan bir metoda bağlanmalı.
+        // PizzaService tarafını sonra konuşacağız.
+        pizza = await PizzaService.GetPizzaAsync(id);
+
+        if (pizza != null)
+        {
+            removedIngredients.Clear();
+            addedExtras.Clear();
+
+            selectedSize = pizza.Sizes.FirstOrDefault();
+            RecalculatePrice();
+        }
+    }
+
+    // *** FİYAT HESABI ***
+    private void RecalculatePrice()
+    {
+        if (pizza is null)
+            return;
+
+        decimal multiplier = selectedSize?.Multiplier ?? 1m;
+        decimal baseWithSize = pizza.BasePrice * multiplier;
+        decimal extrasTotal = addedExtras.Count * 10m;
+
+        totalPrice = baseWithSize + extrasTotal;
+    }
+
+    // BOYUT DEĞİŞİNCE
+    private void HandleSizeChange(ChangeEventArgs e)
+    {
+        string? selectedId = e.Value?.ToString();
+        selectedSize = pizza?.Sizes.FirstOrDefault(s => s.Id == selectedId);
+        RecalculatePrice();
+    }
+
+    // MALZEME ÇIKAR / GERİ AL
+    private void ToggleRemove(string ingredient)
+    {
+        if (removedIngredients.Contains(ingredient))
+            removedIngredients.Remove(ingredient);
+        else
+            removedIngredients.Add(ingredient);
+
+        // çıkarma fiyata etki etmiyor
+    }
+
+    // EKSTRA EKLE / KALDIR (+10 TL)
+    private void ToggleExtra(string extra)
+    {
+        if (addedExtras.Contains(extra))
+            addedExtras.Remove(extra);
+        else
+            addedExtras.Add(extra);
+
+        RecalculatePrice();
+    }
+
+    private void AddToCart()
+    {
+        if (pizza is null || selectedSize is null)
+            return;
+
+        CartState.AddToCart(
+            pizza,
+            selectedSize,
+            totalPrice,
+            removedIngredients.ToList(),
+            addedExtras.ToList()
+        );
+
+        Nav.NavigateTo("/cart");
+    }
+
+    private void GoBack() => Nav.NavigateTo("/pizzas");
+}

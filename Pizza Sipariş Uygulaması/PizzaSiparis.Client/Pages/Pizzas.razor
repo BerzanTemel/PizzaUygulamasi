@@ -1,0 +1,85 @@
+﻿@page "/pizzas"
+@using PizzaSiparis.Client.Models
+@inject PizzaSiparis.Client.Services.PizzaService PizzaService
+
+<div class="container py-4">
+    <!-- Domino's-benzeri hero alanı -->
+    <div class="hero mb-4">
+        <div class="hero-content">
+            <div class="hero-eyebrow">Sıcak · Hızlı · Lezzetli</div>
+            <h1 class="hero-title">Bugün ne yesek? Pizza!</h1>
+            <p class="hero-subtitle">
+                Boyut seç, ekstra ekle, sepetten adetini yönet ve güvenli ödeme adımıyla siparişi tamamla.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-danger" href="#menu">
+                    <i class="bi bi-fire"></i>
+                    Menüyü Gör
+                </a>
+                <a class="btn btn-outline-light" href="/cart">
+                    <i class="bi bi-cart3"></i>
+                    Sepete Git
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2" id="menu">
+        <h3 class="m-0">Pizzalar</h3>
+        <div class="text-muted small">Güncel ikonlar ve modern arayüz iyileştirmeleriyle</div>
+    </div>
+
+@if (pizzas is null)
+{
+    <p>Yükleniyor...</p>
+}
+else if (pizzas.Count == 0)
+{
+    <p>Hiç pizza bulunamadı.</p>
+}
+else
+{
+    <div class="row g-3 mt-1">
+        @foreach (var p in pizzas)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+
+                    <img src="@("/" + p.ImageUrl)"
+                         class="card-img-top"
+                         alt="@p.Name"
+                         style="height: 190px; object-fit: cover;" />
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <h5 class="card-title m-0">@p.Name</h5>
+                            <span class="badge text-bg-warning">@p.BasePrice TL</span>
+                        </div>
+
+                        <div class="text-muted small mt-2">
+                            @string.Join(", ", p.Ingredients)
+                        </div>
+
+                        <div class="mt-3 d-grid">
+                            <NavLink class="btn btn-outline-danger" href="@($"/pizzas/{p.Id}")">
+                                <i class="bi bi-sliders"></i>
+                                Özelleştir
+                            </NavLink>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}
+</div>
+
+@code {
+    private List<Pizza>? pizzas;
+
+    protected override async Task OnInitializedAsync()
+    {
+        pizzas = await PizzaService.GetPizzasAsync();
+    }
+}

@@ -1,0 +1,53 @@
+@inherits LayoutComponentBase
+@inject PizzaSiparis.Client.Services.CartState CartState
+
+<div class="app-shell">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/pizzas">
+                <i class="bi bi-egg-fried"></i>
+                <span>PizzaSiparis</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menü">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/pizzas" Match="NavLinkMatch.All">
+                            <i class="bi bi-house"></i>
+                            Ana Sayfa
+                        </NavLink>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-outline-light position-relative" href="/cart" title="Sepet">
+                        <i class="bi bi-cart3"></i>
+                        <span class="ms-1">Sepet</span>
+
+                        @if (CartState.Items?.Count > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                @CartState.Items.Sum(x => x.Quantity)
+                            </span>
+                        }
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @Body
+    </main>
+
+    <footer class="border-top py-3 mt-4">
+        <div class="container small text-muted d-flex justify-content-between flex-wrap gap-2">
+            <span>© @DateTime.Now.Year PizzaSiparis</span>
+            <span>Demo proje · Ödeme bilgileri kaydedilmez</span>
+        </div>
+    </footer>
+</div>

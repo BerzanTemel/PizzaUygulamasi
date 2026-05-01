@@ -1,0 +1,21 @@
+Proje Üyeleri ve Görev Dağılımı
+
+1) Fatih Çiçek – 1220505061 
+   Görev: Entity Framework Core entegrasyonu ve DbContext yapılandırması.  
+   Code First yaklaşımıyla entity sınıflarının veritabanına aktarılması ve SQLite bağlantısının kurulması.
+
+2) Ali Akcan – 1220505065  
+   Görev: Migration işlemleri.  
+   Veritabanı şemasının oluşturulması, Add-Migration ve Update-Database komutlarının uygulanması ve veritabanı tablolarının güncellenmesi.
+
+3) Harun Yakut – 1220505042  
+   Görev: Veritabanı CRUD işlemleri (INSERT, UPDATE, DELETE).  
+   Sipariş ekleme, güncelleme ve silme işlemlerinin veritabanı üzerinde SQL sorguları ile gerçekleştirilmesi ve test edilmesi.
+
+4) Efe Can Dönmez – 1220505047  
+   Görev: Veritabanından veri okuma işlemleri.  
+   Pizza, sipariş ve ekstra malzeme verilerinin EF Core ile SQLite veritabanından çekilmesi ve uygulamada kullanılması.
+
+5) Berzan Temel – 1220505037  
+   Görev: Dokümantasyon ve video hazırlama.  
+   Proje dokümantasyonunun hazırlanması, görev dağılımının yazılması ve uygulamanın çalışma videosunun çekilmesi.

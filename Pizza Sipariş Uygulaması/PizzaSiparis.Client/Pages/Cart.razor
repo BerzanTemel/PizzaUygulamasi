@@ -1,0 +1,117 @@
+@page "/cart"
+@inject PizzaSiparis.Client.Services.CartState CartState
+@inject NavigationManager Nav
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="m-0">Sepetiniz</h2>
+        <button class="btn btn-outline-secondary" @onclick="GoBack">
+            <i class="bi bi-arrow-left"></i>
+            Pizzalara Dön
+        </button>
+    </div>
+
+    @if (CartState.Items == null || CartState.Items.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-cart-x fs-4 text-muted"></i>
+                    <div>
+                        <div class="fw-semibold">Sepetiniz boş.</div>
+                        <div class="text-muted">Lezzetli bir pizza seçerek başlayabilirsiniz.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            <div class="col-12 col-lg-8">
+                @foreach (var item in CartState.Items)
+                {
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between gap-3 flex-wrap">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h5 class="m-0">@item.Pizza.Name</h5>
+                                        <button class="btn btn-sm btn-outline-danger" title="Sepetten çıkar"
+                                                @onclick="() => Remove(item.Id)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="text-muted">Boyut: <b>@item.Size.Name</b></div>
+
+                                    @if (item.RemovedIngredients.Any())
+                                    {
+                                        <div class="small text-muted">Çıkarılan: @string.Join(", ", item.RemovedIngredients)</div>
+                                    }
+                                    @if (item.AddedExtras.Any())
+                                    {
+                                        <div class="small text-muted">Ekstra: @string.Join(", ", item.AddedExtras)</div>
+                                    }
+
+                                    <div class="mt-3 d-flex align-items-center gap-2">
+                                        <span class="text-muted">Adet</span>
+
+                                        <div class="btn-group" role="group" aria-label="Quantity controls">
+                                            <button class="btn btn-outline-secondary" @onclick="() => Decrease(item.Id)" title="Azalt">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary" disabled>
+                                                @item.Quantity
+                                            </button>
+                                            <button class="btn btn-outline-secondary" @onclick="() => Increase(item.Id)" title="Arttır">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+
+                                        <span class="ms-2 text-muted">Birim: @item.UnitPrice TL</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-end" style="min-width: 170px;">
+                                    <div class="text-muted">Ara Toplam</div>
+                                    <div class="fs-5 fw-bold text-danger">@item.TotalPrice TL</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Ürünler</span>
+                            <span class="fw-semibold">@CartState.Items.Sum(x => x.Quantity) adet</span>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-6">Genel Toplam</span>
+                            <span class="fs-4 fw-bold text-danger">@CartState.GetTotal() TL</span>
+                        </div>
+                        <button class="btn btn-danger w-100 mt-3" @onclick="CompleteOrder">
+                            <i class="bi bi-credit-card"></i>
+                            Ödemeye Geç
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    void GoBack() => Nav.NavigateTo("/pizzas");
+
+    void CompleteOrder() => Nav.NavigateTo("/checkout");
+
+    void Increase(Guid id) => CartState.IncreaseQuantity(id);
+    void Decrease(Guid id) => CartState.DecreaseQuantity(id);
+    void Remove(Guid id) => CartState.RemoveItem(id);
+}

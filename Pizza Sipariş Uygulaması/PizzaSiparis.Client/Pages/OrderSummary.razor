@@ -1,0 +1,33 @@
+﻿@using PizzaSiparis.Client.Services
+@inject CartState CartState
+
+<h3>Sipariş Özeti</h3>
+
+@if (CartState.Items.Count == 0)
+{
+    <p>Sepet boş.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in CartState.Items)
+        {
+            <li>
+                <b>@item.PizzaName (@item.SizeName)</b> - @item.TotalPrice TL<br />
+
+                <small>
+                    Çıkarılan: @(item.RemovedIngredients.Count == 0
+             ? "Yok"
+             : string.Join(", ", item.RemovedIngredients))
+                    <br />
+                    Ekstra: @(item.AddedExtras.Count == 0
+                ? "Yok"
+                : string.Join(", ", item.AddedExtras))
+                </small>
+            </li>      
+        }
+    </ul>
+    <hr />
+
+    <h4>Genel Toplam: @CartState.GetTotal() TL</h4>
+}

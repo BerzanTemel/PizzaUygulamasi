@@ -1,0 +1,112 @@
+@using PizzaSiparis.Client.Models
+
+<div class="customizer">
+
+    <h3>@Pizza.Name Özelleştir</h3>
+
+    <!-- Boyut seçimi -->
+    <label><b>Boyut Seç:</b></label>
+    <select @bind="SelectedSizeId" @bind:after="UpdatePrice">
+        @foreach (var size in Sizes)
+        {
+            <option value="@size.Id">@size.Name</option>
+        }
+    </select>
+
+    <hr />
+
+    <!-- Varsayılan malzemeler -->
+    <label><b>Varsayılan Malzemeler (İstenilen çıkarılabilir):</b></label>
+    @foreach (var ingredient in Pizza.Ingredients)
+    {
+        <div>
+            <input type="checkbox" @onchange="(e)=>ToggleRemove(ingredient, e.Value)" />
+            @ingredient
+        </div>
+    }
+
+    <hr />
+
+    <!-- Ekstra malzemeler -->
+    <label><b>Ekstra Malzemeler (+10 TL):</b></label>
+    @foreach (var extra in ExtraIngredients)
+    {
+        <div>
+            <input type="checkbox" @onchange="(e)=>ToggleExtra(extra, e.Value)" />
+            @extra
+        </div>
+    }
+
+    <hr />
+
+    <p><b>Toplam Fiyat:</b> @TotalPrice TL</p>
+
+</div>
+
+@code {
+
+    [Parameter] public Pizza Pizza { get; set; } = default!;
+
+    [Parameter] public List<PizzaSize> Sizes { get; set; } = default!;
+
+    [Parameter] public EventCallback<decimal> OnPriceChanged { get; set; }
+    [Parameter] public EventCallback<PizzaSize> OnSizeChanged { get; set; }
+    [Parameter] public EventCallback<List<string>> OnRemovedIngredientsChanged { get; set; }
+    [Parameter] public EventCallback<List<string>> OnAddedExtrasChanged { get; set; }
+
+    private string SelectedSizeId = "";
+    private List<string> RemovedIngredients = new();
+    private List<string> AddedExtras = new();
+
+    private List<string> ExtraIngredients = new()
+    {
+        "Sucuk", "Mantar", "Zeytin", "Mısır", "Acı Sos"
+    };
+
+    private decimal TotalPrice => CalculateTotalPrice();
+
+    protected override void OnInitialized()
+    {
+        SelectedSizeId = Sizes.First().Id;
+        UpdatePrice();
+    }
+
+    private void ToggleRemove(string ingredient, object? val)
+    {
+        bool isChecked = (bool)val!;
+
+        if (isChecked) RemovedIngredients.Add(ingredient);
+        else RemovedIngredients.Remove(ingredient);
+
+        OnRemovedIngredientsChanged.InvokeAsync(RemovedIngredients);
+    }
+
+    private void ToggleExtra(string extra, object? val)
+    {
+        bool isChecked = (bool)val!;
+
+        if (isChecked) AddedExtras.Add(extra);
+        else AddedExtras.Remove(extra);
+
+        OnAddedExtrasChanged.InvokeAsync(AddedExtras);
+        UpdatePrice();
+    }
+
+    private decimal CalculateTotalPrice()
+    {
+        var size = Sizes.First(s => s.Id == SelectedSizeId);
+        decimal basePrice = Pizza.BasePrice * (decimal)size.Multiplier;
+
+        decimal extras = AddedExtras.Count * 10;
+
+        return basePrice + extras;
+    }
+
+    private async void UpdatePrice()
+    {
+        var size = Sizes.First(s => s.Id == SelectedSizeId);
+
+        await OnSizeChanged.InvokeAsync(size);
+        await OnPriceChanged.InvokeAsync(TotalPrice);
+    }
+}

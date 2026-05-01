@@ -1,0 +1,69 @@
+﻿@page "/last-order"
+@using PizzaSiparis.Client.Models
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject NavigationManager Nav
+
+<h2>Son Siparişiniz</h2>
+
+@if (order == null)
+{
+    <p>Son sipariş bulunamadı.</p>
+    <button class="btn btn-primary" @onclick="GoToPizzas">Pizzalara Dön</button>
+}
+else
+{
+    <div class="card" style="padding:20px; max-width:600px;">
+        <h3>Sipariş No: <b>@order.OrderNo</b></h3>
+        <p><b>Tarih:</b> @order.Date</p>
+
+        <hr />
+
+        <h4>Sipariş Edilen Ürünler</h4>
+
+        <ul>
+            @foreach (var item in order.Items)
+            {
+                <li>
+                    <b>@item.PizzaName (@item.SizeName)</b> - @item.TotalPrice TL<br />
+
+                    <small>
+                        Çıkarılan: @(item.RemovedIngredients.Count == 0
+                 ? "Yok"
+                 : string.Join(", ", item.RemovedIngredients))
+                        <br />
+                        Ekstra: @(item.AddedExtras.Count == 0
+                    ? "Yok"
+                    : string.Join(", ", item.AddedExtras))
+                    </small>
+                </li>
+                
+            }
+        </ul>
+        <br />
+
+        <h4>Toplam Tutar: <b>@order.Total TL</b></h4>
+
+        <hr />
+
+        <h4>Müşteri Bilgileri</h4>
+        <p><b>Ad:</b> @order.Customer.FullName</p>
+        <p><b>Email:</b> @order.Customer.Email</p>
+        <p><b>Telefon:</b> @order.Customer.Phone</p>
+        <p><b>Adres:</b> @order.Customer.Address</p>
+
+        <br />
+
+        <button class="btn btn-primary" @onclick="GoToPizzas">Pizzalara Dön</button>
+    </div>
+}
+
+@code {
+    private SavedOrder? order;
+
+    protected override async Task OnInitializedAsync()
+    {
+        order = await LocalStorage.GetItemAsync<SavedOrder>("lastOrder");
+    }
+
+    void GoToPizzas() => Nav.NavigateTo("/pizzas");
+}

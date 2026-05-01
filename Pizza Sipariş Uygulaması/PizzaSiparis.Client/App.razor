@@ -1,0 +1,14 @@
+﻿@namespace PizzaSiparis.Client
+@using PizzaSiparis.Client.Shared
+
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+    </Found>
+
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p>Sayfa bulunamadı.</p>
+        </LayoutView>
+    </NotFound>
+</Router>

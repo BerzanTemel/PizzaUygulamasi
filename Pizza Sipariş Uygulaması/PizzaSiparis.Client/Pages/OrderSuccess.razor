@@ -1,0 +1,18 @@
+﻿@page "/ordersuccess"
+@inject NavigationManager Nav
+
+<div class="success-container">
+    <h2>🎉 Siparişiniz Başarıyla Alındı!</h2>
+    <p>Teşekkür ederiz, siparişiniz hazırlanıyor.</p>
+
+    <button class="btn-detail" @onclick="GoToPizzas">
+        Pizzalara Dön
+    </button>
+</div>
+
+@code {
+    void GoToPizzas()
+    {
+        Nav.NavigateTo("/pizzas");
+    }
+}
